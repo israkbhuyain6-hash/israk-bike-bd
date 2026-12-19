@@ -1,0 +1,26 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "ISRAK BIKE BD",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "ISRAK BIKE",
+  "start_url": "/",
+  "theme_color": "hsl(0, 0%, 0%)",
+  "icons": [
+    {
+      "src": "https://israkbhuyain6-hash.github.io/israk-bike-bd/icons/icon-192.png",
+      "isSquare": false,
+      "isPng": true,
+      "isWebp": false,
+      "isJpg": false,
+      "width": 0,
+      "is512x512": false,
+      "is256x256": false,
+      "is192x192": false
+    }
+  ],
+  "description": "Motorcycle Racing Game",
+  "id": "israk-bike-bd"
+}
