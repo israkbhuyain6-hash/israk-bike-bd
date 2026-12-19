@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>ISRAK BIKE BD</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white}
+#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+header{width:min(100vw,900px);display:flex;justify-content:space-between;padding:7px 14px;font-weight:bold}
+canvas{width:min(100vw,900px);height:auto;max-height:72vh;aspect-ratio:16/9;background:#333;border:2px solid #65717c;touch-action:none}
+.controls{width:min(100vw,900px);display:flex;justify-content:space-between;padding:10px 18px}
+button{border:0;border-radius:12px;padding:13px 24px;background:#e74c3c;color:white;font-size:18px;font-weight:bold}
+#overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{background:#17232d;border:2px solid #e74c3c;border-radius:18px;padding:22px;max-width:360px}
+h1{margin:0 0 8px;color:#ff6b57}p{line-height:1.45}
+.small{font-size:12px;color:#c7d0d8}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><span>🏍️ ISRAK BIKE BD</span><span id="score">SCORE: 0</span></header>
+<canvas id="game" width="800" height="450"></canvas>
+<div class="controls">
+<button id="left">◀ LEFT</button><button id="right">RIGHT ▶</button>
+</div>
+</div>
+<div id="overlay"><div class="panel"><h1>ISRAK BIKE BD</h1><p>প্রথম প্রোটোটাইপে স্বাগতম!<br>বাইক চালিয়ে অন্য গাড়ি এড়িয়ে চলো।</p><button id="start">START GAME</button><p class="small">মোবাইলে বাম/ডান বাটন চাপো অথবা কিবোর্ডের ← → ব্যবহার করো।</p></div></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),overlay=document.getElementById('overlay');
+let bikeX=400, obstacles=[],score=0,alive=false,last=0,spawn=0,speed=220,keys={left:false,right:false};
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function drawBike(){
+  // wheels and simple bike body
+  ctx.fillStyle='#101010';ctx.beginPath();ctx.ellipse(bikeX,365,13,25,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(bikeX,310,13,23,0,0,Math.PI*2);ctx.fill();
+  rounded(bikeX-10,318,20,48,7,'#e53935');
+  rounded(bikeX-15,333,30,13,5,'#ffcc33');
+  ctx.fillStyle='#263238';ctx.beginPath();ctx.arc(bikeX,300,12,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ddd';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(bikeX-22,306);ctx.lineTo(bikeX+22,306);ctx.stroke();
+}
+function draw(){
+ ctx.clearRect(0,0,800,450);ctx.fillStyle='#28643b';ctx.fillRect(0,0,800,450);
+ ctx.fillStyle='#343a40';ctx.fillRect(170,0,460,450);
+ ctx.fillStyle='#f5f5f5';ctx.fillRect(180,0,6,450);ctx.fillRect(614,0,6,450);
+ for(let y=-40;y<490;y+=90){let yy=(y+(performance.now()/7)%90);ctx.fillStyle='#eee';ctx.fillRect(397,yy,6,45);ctx.fillRect(247,yy,4,28);ctx.fillRect(547,yy,4,28)}
+ obstacles.forEach(o=>{rounded(o.x-18,o.y-28,36,56,8,o.color);ctx.fillStyle='#aee8ff';ctx.fillRect(o.x-11,o.y-18,22,12);ctx.fillStyle='#222';ctx.fillRect(o.x-15,o.y+18,9,8);ctx.fillRect(o.x+6,o.y+18,9,8)});
+ drawBike();
+}
+function reset(){bikeX=400;obstacles=[];score=0;speed=220;spawn=0;alive=true;last=performance.now();scoreEl.textContent='SCORE: 0';overlay.style.display='none';requestAnimationFrame(loop)}
+function loop(t){
+ if(!alive)return;let dt=Math.min((t-last)/1000,.04);last=t;
+ if(keys.left)bikeX-=290*dt;if(keys.right)bikeX+=290*dt;bikeX=Math.max(205,Math.min(595,bikeX));
+ spawn+=dt;if(spawn>1.05){spawn=0;let lanes=[260,400,540];let lane=lanes[Math.floor(Math.random()*lanes.length)];obstacles.push({x:lane,y:-35,color:['#2474d2','#e67e22','#8e44ad'][Math.floor(Math.random()*3)]})}
+ obstacles.forEach(o=>o.y+=speed*dt);obstacles=obstacles.filter(o=>o.y<500);
+ for(const o of obstacles){if(Math.abs(o.x-bikeX)<31&&Math.abs(o.y-338)<48){alive=false;overlay.style.display='flex';overlay.querySelector('h1').textContent='GAME OVER';overlay.querySelector('p').innerHTML='তোমার স্কোর: '+score+'<br>আবার চেষ্টা করো!';overlay.querySelector('button').textContent='RESTART';return}}
+ score+=Math.floor(30*dt);speed=Math.min(360,220+score*.12);scoreEl.textContent='SCORE: '+score;draw();requestAnimationFrame(loop)
+}
+function bindButton(id,dir){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false))}
+bindButton('left','left');bindButton('right','right');
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
+document.getElementById('start').onclick=reset;draw();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body></html>
